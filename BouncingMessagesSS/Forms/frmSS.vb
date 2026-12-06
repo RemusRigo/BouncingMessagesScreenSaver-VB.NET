@@ -143,17 +143,18 @@ Public Class frmSS
    End Function
 
    '-----------------------------------------------------------------------------------------------
-   ' Loads messages from a JSON file, or if that fails, reads it line by line (lenient mode)
+   ' Loads messages from a JSON file, or if that fails, reads it line by line (lenient mode).
+   ' The first pair is the title of the file: it is shown first, the other messages follow in random order.
    Private Sub LoadMessages(msgFile As String)
       If IO.File.Exists(msgFile) Then
          Dim text As String = IO.File.ReadAllText(msgFile)
          Try
-            Dim dict = System.Text.Json.JsonSerializer.Deserialize(Of Dictionary(Of String, String))(text)
-            If dict IsNot Nothing Then
-               For Each kv In dict
-                  AddMessage(kv.Key, kv.Value)
+            ' Read the pairs in file order (a Dictionary does not guarantee the order, and drops duplicate titles)
+            Using doc As System.Text.Json.JsonDocument = System.Text.Json.JsonDocument.Parse(text)
+               For Each prop In doc.RootElement.EnumerateObject()
+                  AddMessage(prop.Name, prop.Value.GetString())   ' a value that is not a string throws: lenient mode
                Next
-            End If
+            End Using
          Catch ex As Exception
             ' not strict JSON (e.g. "Ctrl+"+"": "Insert options"): read it line by line
             messages.Clear()
@@ -166,6 +167,18 @@ Public Class frmSS
             .Title = "No messages found",
             .Description = If(msgFile = "", "No *.json files in the messages folder", "Create " & msgFile)})
       End If
+      ShuffleMessages()
+   End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' Shuffles the messages after the first one: the first record is the title of the file and always comes first
+   Private Sub ShuffleMessages()
+      For i As Integer = messages.Count - 1 To 2 Step -1
+         Dim j As Integer = rnd.Next(1, i + 1)
+         Dim tmp As MessageItem = messages(i)
+         messages(i) = messages(j)
+         messages(j) = tmp
+      Next
    End Sub
 
    ' Reads lines of the form  "key": "value",  where key and value may contain unescaped quotes.
@@ -243,12 +256,18 @@ Public Class frmSS
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' Changes to the next message after a certain number of bounces
+   ' Changes to the next message after a certain number of bounces;
+   ' when all were shown, starts again with the rest in a new random order (the title only once)
    Private Sub NextMessage()
       bounceCount += 1
       If bounceCount >= BouncesPerMessage Then
          bounceCount = 0
-         SetMessage((currentIndex + 1) Mod messages.Count)
+         Dim index As Integer = currentIndex + 1
+         If index >= messages.Count Then
+            index = If(messages.Count > 1, 1, 0)
+            ShuffleMessages()
+         End If
+         SetMessage(index)
       End If
    End Sub
 

@@ -93,7 +93,9 @@ A message file is a JSON file with one `"Title": "Description"` pair per message
 }
 ```
 
-Messages are shown in the order they appear in the file.
+The first pair is the title of the file (e.g. `"Internet Browser Keyboard Shortcuts": "© 2026 Remus Rigo"`):
+it is always shown first. The other messages follow in random order; when all were shown, they are
+shuffled again (the title is not repeated).
 To add your own, save a new `.json` file anywhere in the messages folder (subfolders are fine).
 
 Included in `Messages\KB Shortcuts`: `Browser.json`, `Microsoft Excel.json`, `Microsoft Windows.json`, `Microsoft Word.json`.

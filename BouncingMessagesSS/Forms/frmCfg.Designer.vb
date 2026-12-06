@@ -74,7 +74,7 @@ Partial Class frmCfg
       lstBoxMessages.FormattingEnabled = True
       lstBoxMessages.Location = New Point(12, 28)
       lstBoxMessages.Name = "lstBoxMessages"
-      lstBoxMessages.Size = New Size(349, 394)
+      lstBoxMessages.Size = New Size(649, 394)
       lstBoxMessages.TabIndex = 5
       ' 
       ' frmCfg

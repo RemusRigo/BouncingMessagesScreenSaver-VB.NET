@@ -1,16 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
    <PropertyGroup>
+      <ApplicationIcon>Res\Main.ico</ApplicationIcon>
       <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
       <AssemblyName>BouncingMessagesSS</AssemblyName>
       <MyType>WindowsFormsWithCustomSubMain</MyType>
       <OutputType>WinExe</OutputType>
       <StartupObject>Sub Main</StartupObject>
-      <!-- <TargetFramework>net10.0-windows</TargetFramework> -->
       <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+      <TargetFrameworks Condition="'$(BuildingInsideVisualStudio)' == 'true'">net10.0-windows</TargetFrameworks>
       <UseWindowsForms>true</UseWindowsForms>
       <Platforms>x64;x86</Platforms>
-      <ApplicationIcon>Res\Main.ico</ApplicationIcon>
    </PropertyGroup>
 
    <PropertyGroup Condition="'$(TargetFramework)' != ''">
